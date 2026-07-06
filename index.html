@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>經典豆腐女孩：療癒疊疊樂</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+TC:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow: hidden;
+            background-color: #fce7f3;
+        }
+        
+        .game-title {
+            font-family: 'ZCOOL KuaiLe', cursive, sans-serif;
+        }
+
+        /* 隱藏滾動條 */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* 輕微跳動動畫 */
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .bounce-ui {
+            animation: bounce-slow 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="w-full h-screen flex justify-center items-center">
+
+    <!-- 遊戲主容器 (限制最大寬度以維持手機版黃金比例) -->
+    <div class="relative w-full max-w-md h-full md:h-[90vh] md:rounded-3xl md:shadow-2xl overflow-hidden flex flex-col bg-gradient-to-b from-[#ffedeb] via-[#fff5f5] to-[#ffe3e3]">
+        
+        <!-- 背景裝飾：和風流雲 -->
+        <div class="absolute inset-0 pointer-events-none opacity-40">
+            <svg class="absolute top-12 left-4 w-16 h-8 text-white fill-current" viewBox="0 0 100 50"><path d="M20,30 Q30,15 50,30 T80,30 T90,40 Q95,45 80,45 L20,45 Q5,45 10,40 T20,30 Z"/></svg>
+            <svg class="absolute top-24 right-6 w-24 h-12 text-white fill-current" viewBox="0 0 100 50"><path d="M20,30 Q30,15 50,30 T80,30 T90,40 Q95,45 80,45 L20,45 Q5,45 10,40 T20,30 Z"/></svg>
+            <svg class="absolute bottom-40 left-8 w-20 h-10 text-white fill-current" viewBox="0 0 100 50"><path d="M20,30 Q30,15 50,30 T80,30 T90,40 Q95,45 80,45 L20,45 Q5,45 10,40 T20,30 Z"/></svg>
+        </div>
+
+        <!-- 畫布區域 -->
+        <canvas id="gameCanvas" class="w-full h-full block cursor-pointer"></canvas>
+
+        <!-- 主選單 UI Overlay -->
+        <div id="startUI" class="absolute inset-0 flex flex-col justify-between p-6 z-10 transition-opacity duration-300">
+            <!-- 頂部資訊 -->
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2 bg-white/70 backdrop-blur-md px-3 py-1.5 rounded-full border border-pink-100 shadow-sm">
+                    <span class="text-yellow-500 font-bold"><i class="fas fa-coins"></i></span>
+                    <span id="goldDisplay" class="font-bold text-gray-700">0</span>
+                </div>
+                <div class="flex space-x-2">
+                    <!-- BGM 獨立控制按鈕 -->
+                    <button id="bgmToggleBtn" class="w-10 h-10 rounded-full bg-white/80 hover:bg-white text-cyan-500 flex items-center justify-center shadow-md border border-cyan-100 transition-transform active:scale-95">
+                        <i id="bgmIcon" class="fas fa-music"></i>
+                    </button>
+                    <!-- 音效獨立控制按鈕 -->
+                    <button id="soundToggleBtn" class="w-10 h-10 rounded-full bg-white/80 hover:bg-white text-pink-500 flex items-center justify-center shadow-md border border-pink-100 transition-transform active:scale-95">
+                        <i id="soundIcon" class="fas fa-volume-up"></i>
+                    </button>
+                    <button id="shopBtn" class="w-10 h-10 rounded-full bg-white/80 hover:bg-white text-pink-500 flex items-center justify-center shadow-md border border-pink-100 transition-transform active:scale-95">
+                        <i class="fas fa-store"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 中間標題與開始按鈕 -->
+            <div class="flex flex-col items-center my-auto">
+                <div class="bounce-ui text-center mb-8">
+                    <h1 class="game-title text-5xl md:text-6xl font-black text-pink-500 drop-shadow-[0_4px_0_rgba(219,112,147,0.4)] tracking-wide">豆腐女孩</h1>
+                    <p class="text-sm text-pink-400 font-bold tracking-widest mt-2 uppercase">Classic Tofu Girl</p>
+                </div>
+                <button id="startPlayBtn" class="px-12 py-5 bg-gradient-to-r from-pink-400 to-rose-400 text-white font-bold text-2xl rounded-full shadow-[0_6px_0_#db7093] hover:brightness-105 active:translate-y-1 active:shadow-[0_2px_0_#db7093] transition-all duration-75">
+                    開始疊豆腐！
+                </button>
+                <p class="text-xs text-pink-400/80 mt-4"><i class="fas fa-hand-pointer mr-1"></i> 點擊螢幕任何地方或按 [空白鍵] 跳躍</p>
+            </div>
+
+            <!-- 底部資訊 -->
+            <div class="text-center text-xs text-pink-400/60 pb-2">
+                最高紀錄: <span id="highScoreDisplay" class="font-bold">1F</span>
+            </div>
+        </div>
+
+        <!-- 遊戲中 UI Overlay -->
+        <div id="gameplayUI" class="absolute inset-x-0 top-0 p-6 flex justify-between items-start pointer-events-none z-10 hidden">
+            <!-- 當前分數 (大字) -->
+            <div class="flex flex-col">
+                <span class="text-xs text-pink-400 font-bold uppercase tracking-wider">FLOOR</span>
+                <span id="currentScoreDisplay" class="text-5xl font-black text-pink-500 drop-shadow-md">1F</span>
+            </div>
+
+            <!-- 連擊 Combo 特效提示 -->
+            <div id="comboContainer" class="flex flex-col items-center transition-all duration-150 scale-0 opacity-0 transform">
+                <span class="text-xs text-rose-500 font-black tracking-widest uppercase">Combo</span>
+                <span id="comboCountDisplay" class="text-3xl font-black text-rose-500 italic">2!</span>
+                <span id="comboMessage" class="text-[10px] bg-rose-400 text-white px-2 py-0.5 rounded-full font-bold">PERFECT!</span>
+            </div>
+
+            <!-- 當前金幣 -->
+            <div class="bg-white/70 backdrop-blur-md px-3 py-1.5 rounded-full border border-pink-100 shadow-sm flex items-center space-x-1.5">
+                <span class="text-yellow-500 font-bold"><i class="fas fa-coins"></i></span>
+                <span id="playGoldDisplay" class="font-bold text-gray-700">0</span>
+            </div>
+        </div>
+
+        <!-- 結算畫面 UI Overlay -->
+        <div id="gameOverUI" class="absolute inset-0 bg-pink-900/40 backdrop-blur-sm flex flex-col justify-center items-center p-6 z-20 hidden">
+            <div class="bg-white rounded-3xl p-8 w-11/12 max-sm shadow-2xl border-4 border-pink-200 transform scale-95 transition-transform duration-300 flex flex-col items-center">
+                <h2 class="game-title text-3xl font-bold text-pink-500 mb-2">哎呀！摔倒了</h2>
+                <p class="text-gray-500 text-sm mb-6">這次疊得非常美味！</p>
+
+                <!-- 分數板 -->
+                <div class="grid grid-cols-2 gap-4 w-full mb-6">
+                    <div class="bg-pink-50 rounded-2xl p-3 text-center border border-pink-100">
+                        <span class="text-xs text-pink-400 block font-bold">本次樓層</span>
+                        <span id="finalScore" class="text-3xl font-black text-pink-500">1F</span>
+                    </div>
+                    <div class="bg-yellow-50 rounded-2xl p-3 text-center border border-yellow-100">
+                        <span class="text-xs text-yellow-500 block font-bold">獲得金幣</span>
+                        <span id="gainedGold" class="text-3xl font-black text-yellow-500">+0</span>
+                    </div>
+                </div>
+
+                <div class="text-xs text-gray-400 mb-6">
+                    歷史最高紀錄：<span id="gameOverHighScore" class="font-bold text-gray-600">1F</span>
+                </div>
+
+                <!-- 操作按鈕 -->
+                <div class="flex flex-col space-y-3 w-full">
+                    <button id="restartBtn" class="w-full py-4 bg-gradient-to-r from-pink-400 to-rose-400 text-white font-bold text-xl rounded-2xl shadow-[0_4px_0_#db7093] hover:brightness-105 active:translate-y-1 active:shadow-[0_1px_0_#db7093] transition-all">
+                        再玩一次 <i class="fas fa-redo ml-2"></i>
+                    </button>
+                    <button id="gameOverShopBtn" class="w-full py-3.5 bg-white text-pink-400 border-2 border-pink-200 font-bold text-lg rounded-2xl hover:bg-pink-50 active:translate-y-0.5 transition-all">
+                        前往商店 <i class="fas fa-store ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 商店 UI Overlay -->
+        <div id="shopUI" class="absolute inset-0 bg-[#fff5f5] flex flex-col z-30 hidden">
+            <!-- 商店頂部 -->
+            <div class="p-6 border-b border-pink-100 flex justify-between items-center bg-white/55 backdrop-blur">
+                <button id="closeShopBtn" class="w-10 h-10 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-500 flex items-center justify-center transition-colors">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2 class="game-title text-2xl font-bold text-pink-500">主題裝扮商店</h2>
+                <div class="flex items-center space-x-1.5 bg-yellow-100 px-3 py-1 rounded-full border border-yellow-200">
+                    <span class="text-yellow-500 font-bold"><i class="fas fa-coins"></i></span>
+                    <span id="shopGoldDisplay" class="font-bold text-yellow-700">0</span>
+                </div>
+            </div>
+
+            <!-- 頁籤切換 -->
+            <div class="flex border-b border-pink-100 bg-white text-sm">
+                <button id="tabGirls" class="flex-1 py-3 text-center font-bold border-b-4 border-pink-400 text-pink-500">可愛女孩</button>
+                <button id="tabTofus" class="flex-1 py-3 text-center font-bold border-b-4 border-transparent text-gray-400 hover:text-pink-400">美味豆腐</button>
+                <button id="tabTrails" class="flex-1 py-3 text-center font-bold border-b-4 border-transparent text-gray-400 hover:text-pink-400">拖尾特效</button>
+            </div>
+
+            <!-- 商品滾動區 -->
+            <div class="flex-1 overflow-y-auto p-6 space-y-4">
+                <!-- 女孩商品列表 -->
+                <div id="girlsList" class="grid grid-cols-2 gap-4"></div>
+
+                <!-- 豆腐商品列表 -->
+                <div id="tofusList" class="grid grid-cols-2 gap-4 hidden"></div>
+
+                <!-- 拖尾特效商品列表 -->
+                <div id="trailsList" class="grid grid-cols-2 gap-4 hidden"></div>
+            </div>
+
+            <div class="p-4 bg-pink-50 text-center text-xs text-pink-400 border-t border-pink-100">
+                完美降落（Perfect）獲得多重連擊金幣喔！
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 腳本邏輯 -->
+    <script>
+        // --- 🚀 修正：所有 DOM 元素獲取宣告皆移至最頂端，防止 TDZ（暫時死區）錯誤 ---
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const startUI = document.getElementById('startUI');
+        const gameplayUI = document.getElementById('gameplayUI');
+        const gameOverUI = document.getElementById('gameOverUI');
+        const shopUI = document.getElementById('shopUI');
+
+        const goldDisplay = document.getElementById('goldDisplay');
+        const highScoreDisplay = document.getElementById('highScoreDisplay');
+        const playGoldDisplay = document.getElementById('playGoldDisplay');
+        const currentScoreDisplay = document.getElementById('currentScoreDisplay');
+        const comboContainer = document.getElementById('comboContainer');
+        const comboCountDisplay = document.getElementById('comboCountDisplay');
+        const comboMessage = document.getElementById('comboMessage');
+        const finalScore = document.getElementById('finalScore');
+        const gainedGold = document.getElementById('gainedGold');
+        const gameOverHighScore = document.getElementById('gameOverHighScore');
+        const shopGoldDisplay = document.getElementById('shopGoldDisplay');
+
+        const startPlayBtn = document.getElementById('startPlayBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const shopBtn = document.getElementById('shopBtn');
+        const gameOverShopBtn = document.getElementById('gameOverShopBtn');
+        const closeShopBtn = document.getElementById('closeShopBtn');
+        
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const soundIcon = document.getElementById('soundIcon');
+        const bgmToggleBtn = document.getElementById('bgmToggleBtn');
+        const bgmIcon = document.getElementById('bgmIcon');
+
+        const tabGirls = document.getElementById('tabGirls');
+        const tabTofus = document.getElementById('tabTofus');
+        const tabTrails = document.getElementById('tabTrails'); 
+        const girlsList = document.getElementById('girlsList');
+        const tofusList = document.getElementById('tofusList');
+        const trailsList = document.getElementById('trailsList'); 
+
+        // --- 遊戲基本參數與狀態設定 ---
+        const GAME_WIDTH = 450;
+        const GAME_HEIGHT = 800;
+
+        const STATE_MENU = 0;
+        const STATE_PLAYING = 1;
+        const STATE_GAMEOVER = 2;
+
+        let gameState = STATE_MENU;
+
+        // 音訊設定 (Web Audio API)
+        let isMuted = false;
+        let isBgmMuted = false; 
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // BGM 循環樂譜
+        let bgmSequencer = null;
+        let bgmStep = 0;
+        const bgmNotes = [
+            60, 64, 67, 72, 64, 67, 72, 76, // Cmaj
+            65, 69, 72, 77, 69, 72, 77, 81, // Fmaj
+            67, 71, 74, 79, 71, 74, 79, 83, // Gmaj
+            60, 64, 67, 72, 67, 64, 62, 59  // Cmaj -> G
+        ];
+
+        // 玩家儲存資料
+        const STORAGE_KEY = 'ClassicTofuGirl_SaveData';
+        let saveData = {
+            gold: 300, 
+            highScore: 1, 
+            activeGirlId: 'girl_classic',
+            activeTofuId: 'tofu_classic',
+            activeTrailId: 'trail_none', 
+            unlockedGirls: ['girl_classic'],
+            unlockedTofus: ['tofu_classic'],
+            unlockedTrails: ['trail_none']
+        };
+
+        // 載入玩家存檔
+        const loadedData = localStorage.getItem(STORAGE_KEY);
+        if (loadedData) {
+            try {
+                saveData = { ...saveData, ...JSON.parse(loadedData) };
+                if (saveData.highScore < 1) saveData.highScore = 1;
+            } catch (e) {
+                console.error("讀取存檔失敗：", e);
+            }
+        }
+
+        function saveGame() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+            updateUIDisplays();
+        }
+
+        // --- 商店商品清單資料 ---
+        const SHOP_DATA = {
+            girls: [
+                { id: 'girl_classic', name: '經典女孩', cost: 0, color: '#f472b6', desc: '最愛疊豆腐的粉衣萌妹子' },
+                { id: 'girl_strawberry', name: '草莓甜心', cost: 100, color: '#f87171', desc: '甜甜的草莓裝扮，元氣滿滿' },
+                { id: 'girl_redhood', name: '小紅帽', cost: 250, color: '#dc2626', desc: '提著籃子，今天要到豆腐林去' },
+                { id: 'girl_cat', name: '幸運招財貓', cost: 500, color: '#fbbf24', desc: '喵～完美降落機率翻倍（外觀）' },
+                { id: 'girl_rabbit', name: '太空粉兔兔', cost: 800, color: '#c084fc', desc: '戴上兔耳，跳得比誰都高' }
+            ],
+            tofus: [
+                { id: 'tofu_classic', name: '純白嫩豆腐', cost: 0, color: '#ffffff', sideColor: '#e5e7eb', strokeColor: '#cbd5e1', desc: '最對味的招牌純白豆腐' },
+                { id: 'tofu_matcha', name: '宇治抹茶豆腐', cost: 100, color: '#a7f3d0', sideColor: '#6ee7b7', strokeColor: '#34d399', desc: '散發淡淡茶香的精緻綠豆腐' },
+                { id: 'tofu_strawberry', name: '草莓焦糖布丁', cost: 200, color: '#fbcfe8', sideColor: '#f472b6', strokeColor: '#db7093', desc: '彈彈彈！少女心爆裂的草莓甜點' },
+                { id: 'tofu_cheese', name: '切達黃金起司', cost: 400, color: '#fef08a', sideColor: '#fde047', strokeColor: '#eab308', desc: '香濃美味的超厚黃金乾酪塊' },
+                { id: 'tofu_sesame', name: '養生芝麻黑豆腐', cost: 600, color: '#4b5563', sideColor: '#374151', strokeColor: '#1f2937', desc: '養身首選，扎實厚重的極品豆腐' }
+            ],
+            trails: [
+                { id: 'trail_none', name: '無特效', cost: 0, color: '#9ca3af', desc: '回歸樸實無華的專注跳躍' },
+                { id: 'trail_sakura', name: '櫻花漫舞', cost: 150, color: '#f472b6', desc: '跳躍時身後灑落一片粉櫻花瓣' },
+                { id: 'trail_star', name: '璀璨星塵', cost: 300, color: '#fbbf24', desc: '身後劃出一道金黃閃爍的星軌' },
+                { id: 'trail_bubble', name: '愛心氣泡', cost: 450, color: '#f43f5e', desc: '空中留下一連串浪漫的粉色愛心' }
+            ]
+        };
+
+        // --- 🚀 粒子特效系統（修復 Particle 宣告，避免 ReferenceError） ---
+        class TrailParticle {
+            constructor(x, y, type) {
+                this.x = x;
+                this.y = y;
+                this.type = type;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.025 + 0.015;
+                this.scale = Math.random() * 0.4 + 0.6;
+                this.angle = Math.random() * Math.PI * 2;
+                this.vx = (Math.random() - 0.5) * 2;
+                this.vy = Math.random() * 1.5 + 1; 
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= this.decay;
+            }
+            draw(ctx) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.alpha);
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.angle);
+
+                if (this.type === 'trail_sakura') {
+                    ctx.fillStyle = '#f472b6';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 3 * this.scale, 6 * this.scale, Math.PI / 4, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'trail_star') {
+                    ctx.fillStyle = '#fde047';
+                    ctx.beginPath();
+                    for (let i = 0; i < 5; i++) {
+                        ctx.lineTo(Math.cos((18 + i * 72) * Math.PI / 180) * 6 * this.scale,
+                                   Math.sin((18 + i * 72) * Math.PI / 180) * 6 * this.scale);
+                        ctx.lineTo(Math.cos((54 + i * 72) * Math.PI / 180) * 2.5 * this.scale,
+                                   Math.sin((54 + i * 72) * Math.PI / 180) * 2.5 * this.scale);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (this.type === 'trail_bubble') {
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 3 * this.scale);
+                    ctx.bezierCurveTo(-5 * this.scale, -2 * this.scale, -2 * this.scale, -7 * this.scale, 0, -3 * this.scale);
+                    ctx.bezierCurveTo(2 * this.scale, -7 * this.scale, 5 * this.scale, -2 * this.scale, 0, 3 * this.scale);
+                    ctx.closePath();
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+        }
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.radius = Math.random() * 4 + 2;
+                this.vx = (Math.random() - 0.5) * 8;
+                this.vy = (Math.random() - 0.5) * 8 - 4; 
+                this.gravity = 0.25;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.02 + 0.015;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += this.gravity;
+                this.alpha -= this.decay;
+            }
+            draw(ctx) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.alpha);
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        class Confetti {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.color = `hsl(${Math.random() * 360}, 90%, 65%)`;
+                this.width = Math.random() * 6 + 4;
+                this.height = Math.random() * 10 + 6;
+                this.vx = (Math.random() - 0.5) * 10;
+                this.vy = (Math.random() - 0.7) * 12;
+                this.angle = Math.random() * Math.PI * 2;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.2;
+                this.gravity = 0.3;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.015 + 0.01;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += this.gravity;
+                this.angle += this.rotationSpeed;
+                this.alpha -= this.decay;
+            }
+            draw(ctx) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.alpha);
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.angle);
+                ctx.fillStyle = this.color;
+                ctx.fillRect(-this.width/2, -this.height/2, this.width, this.height);
+                ctx.restore();
+            }
+        }
+
+        // --- 核心遊戲引擎變數 ---
+        let girl = {
+            x: GAME_WIDTH / 2,
+            y: 500,
+            width: 48,
+            height: 72,
+            vx: 0,
+            vy: 0,
+            isJumping: false,
+            isFalling: false,
+            isHit: false, 
+            hasShield: false, 
+            shieldTimer: 0,   
+            scaleY: 1, 
+            scaleX: 1,
+            rotation: 0, 
+            targetY: 500, 
+            animFrame: 0,
+            isOnLeft: false 
+        };
+
+        // 10F/20F/30F 甜點驚喜配料事件變數
+        let syrupEvent = {
+            active: false,
+            timer: 0,          
+            type: 'syrup',     // 'syrup' (10F), 'cream' (20F), 'gold' (30F)
+            syrupY: 0,         
+            syrupTargetY: 0,   
+            vy: 0,             
+            gravity: 0.35,     
+            hitHead: false,    
+            scaleX: 1,         
+            scaleY: 1,         
+            vxScaleX: 0,       
+            vyScaleY: 0,       
+            strawberryY: 0,    
+            strawberryVy: 0,
+            strawberryHit: false
+        };
+
+        // 20F+ 狂風物理系統
+        let wind = {
+            force: 0,          
+            targetForce: 0,
+            timer: 0
+        };
+
+        // 豆腐列表與粒子容器
+        let tofus = [];
+        let particles = [];
+        let cameraY = 0; 
+        let targetCameraY = 0; 
+        let score = 1; 
+        let combo = 0;
+        let sessionGold = 0; 
+        let incomingTofu = null; 
+        let tofuSpeed = 4.5;
+        let gameActive = false;
+        let shakeIntensity = 0; 
+
+        // 🚀 Web Audio 背景音樂與音效控制
+        function playBgmNote() {
+            if (isBgmMuted || isMuted || gameState !== STATE_PLAYING || syrupEvent.active) return;
+            if (audioCtx.state === 'suspended') return;
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const midiNote = bgmNotes[bgmStep];
+            const freq = Math.pow(2, (midiNote - 69) / 12) * 440;
+
+            osc.type = 'triangle'; 
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            
+            gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.2);
+
+            bgmStep = (bgmStep + 1) % bgmNotes.length;
+        }
+
+        function startBgm() {
+            if (bgmSequencer) clearInterval(bgmSequencer);
+            bgmSequencer = setInterval(playBgmNote, 160);
+        }
+
+        // --- 🚀 補全核心：遊戲邏輯與物理更新函數（超級完整版） ---
+        
+        function initGame() {
+            score = 1; 
+            combo = 0;
+            sessionGold = 0; 
+            tofuSpeed = 4.5;
+            cameraY = 0;
+            targetCameraY = 0;
+            particles = [];
+            shakeIntensity = 0;
+
+            // 重設驚喜事件
+            syrupEvent.active = false;
+            syrupEvent.timer = 0;
+            syrupEvent.syrupY = 0;
+            syrupEvent.syrupTargetY = 0;
+            syrupEvent.vy = 0;
+            syrupEvent.hitHead = false;
+            syrupEvent.scaleX = 1;
+            syrupEvent.scaleY = 1;
+            syrupEvent.vxScaleX = 0;
+            syrupEvent.vyScaleY = 0;
+            syrupEvent.strawberryY = 0;
+            syrupEvent.strawberryVy = 0;
+            syrupEvent.strawberryHit = false;
+
+            // 重設風向
+            wind.force = 0;
+            wind.targetForce = 0;
+            wind.timer = 0;
+
+            // 重設女孩
+            girl.x = GAME_WIDTH / 2;
+            girl.y = 600; 
+            girl.targetY = 600;
+            girl.vx = 0;
+            girl.vy = 0;
+            girl.isJumping = false;
+            girl.isFalling = false;
+            girl.isHit = false;
+            girl.hasShield = false;  
+            girl.shieldTimer = 0;    
+            girl.rotation = 0;
+            girl.scaleX = 1;
+            girl.scaleY = 1;
+
+            // 基礎 1F 豆腐
+            let baseTofuConfig = SHOP_DATA.tofus.find(t => t.id === saveData.activeTofuId) || SHOP_DATA.tofus[0];
+            tofus = [
+                {
+                    x: GAME_WIDTH / 2 - 80,
+                    y: 600,
+                    width: 160,
+                    height: 55,
+                    isPlaced: true,
+                    config: baseTofuConfig,
+                    scaleX: 1,
+                    scaleY: 1,
+                    vxScaleX: 0,
+                    vyScaleY: 0
+                }
+            ];
+
+            spawnIncomingTofu();
+
+            currentScoreDisplay.textContent = score + "F"; 
+            playGoldDisplay.textContent = saveData.gold;
+            updateUIDisplays();
+            startBgm();
+        }
+
+        function spawnIncomingTofu() {
+            let activeTofuConfig = SHOP_DATA.tofus.find(t => t.id === saveData.activeTofuId) || SHOP_DATA.tofus[0];
+            
+            // 樓層越高豆腐越窄（難度階梯提升，極限 75px）
+            let rawWidth = 140 - (score - 1) * 1.5;
+            let currentWidth = Math.max(75, rawWidth);
+
+            let nextY = tofus[tofus.length - 1].y - 50; 
+            let fromLeft = Math.random() < 0.5;
+            let startX = fromLeft ? -180 : GAME_WIDTH + 50;
+
+            // 15F 之後加入波浪 (wave) 與 顛簸 (bumpy) 滑行軌跡
+            let trajectory = 'linear';
+            if (score > 15) {
+                let rng = Math.random();
+                if (rng < 0.35) {
+                    trajectory = 'wave';  
+                } else if (rng < 0.65) {
+                    trajectory = 'bumpy'; 
+                }
+            }
+
+            incomingTofu = {
+                x: startX,
+                y: nextY,
+                baseY: nextY,       
+                width: currentWidth, 
+                height: 50,
+                fromLeft: fromLeft,
+                isPlaced: false,
+                config: activeTofuConfig,
+                scaleX: 1,
+                scaleY: 1,
+                vxScaleX: 0,
+                vyScaleY: 0,
+                trajectory: trajectory,
+                animTime: 0
+            };
+
+            let baseSpeed = 4.5 + Math.min(6, (score - 1) * 0.15);
+            let randomVariance = (Math.random() - 0.5) * 3;
+            tofuSpeed = Math.max(3.5, baseSpeed + randomVariance); 
+
+            // 20F 之後刷新高空目標風力
+            if (score >= 20) {
+                wind.targetForce = (Math.random() - 0.5) * 5.2; 
+            }
+        }
+
+        function handleShieldBlock() {
+            girl.hasShield = false;
+            girl.shieldTimer = 0;
+            playSound('shieldbreak');
+            triggerShake(12); 
+
+            for(let i = 0; i < 20; i++) {
+                particles.push(new Particle(girl.x, girl.y - 18, '#22d3ee'));
+                particles.push(new Particle(girl.x, girl.y - 18, '#ffffff'));
+            }
+
+            incomingTofu.isPlaced = true;
+            incomingTofu.scaleY = 1; 
+            incomingTofu.scaleX = 1;
+            incomingTofu.y = incomingTofu.baseY; 
+
+            tofus.push(incomingTofu);
+
+            girl.y = incomingTofu.y;
+            girl.targetY = incomingTofu.y;
+            girl.isJumping = false;
+            girl.rotation = 0;
+            
+            girl.scaleY = 0.65;
+            girl.scaleX = 1.3;
+
+            score++; 
+            combo = 0;
+            hideComboUI();
+
+            saveData.gold += 1; 
+            sessionGold += 1;
+            playGoldDisplay.textContent = saveData.gold;
+            currentScoreDisplay.textContent = score + "F"; 
+
+            checkToppingEvents(incomingTofu.y);
+        }
+
+        function checkToppingEvents(topTofuY) {
+            if (score === 10 || score === 20 || score === 30) {
+                syrupEvent.active = true;
+                syrupEvent.timer = 120; 
+                syrupEvent.syrupY = topTofuY - 450; 
+                syrupEvent.vy = 0; 
+                syrupEvent.hitHead = false;
+                syrupEvent.scaleX = 1;
+                syrupEvent.scaleY = 1;
+                syrupEvent.vxScaleX = 0;
+                syrupEvent.vyScaleY = 0;
+
+                if (score === 10) {
+                    syrupEvent.type = 'syrup';
+                    syrupEvent.syrupTargetY = girl.y - 34; 
+                } else if (score === 20) {
+                    syrupEvent.type = 'cream';
+                    syrupEvent.syrupTargetY = girl.y - 32; 
+                    syrupEvent.strawberryY = topTofuY - 600; 
+                    syrupEvent.strawberryVy = 0;
+                    syrupEvent.strawberryHit = false;
+                    syrupEvent.timer = 160; 
+                } else if (score === 30) {
+                    syrupEvent.type = 'gold';
+                    syrupEvent.syrupTargetY = girl.y - 32; 
+                    syrupEvent.hitHead = true; 
+                    playSound('perfect', 1.5);
+                    triggerShake(4);
+                    for(let i=0; i<30; i++) {
+                        particles.push(new Confetti(girl.x + (Math.random()-0.5)*80, girl.y - 120));
+                    }
+                }
+            } else {
+                spawnIncomingTofu();
+            }
+        }
+
+        function triggerGirlHit() {
+            girl.isHit = true;
+            girl.vx = incomingTofu.fromLeft ? 7.5 : -7.5;
+            girl.vy = -10; 
+            playSound('gameover');
+            triggerShake(14); 
+
+            let config = incomingTofu.config;
+            for(let i=0; i<12; i++) {
+                particles.push(new Particle(girl.x, girl.y - 20, config.sideColor));
+                particles.push(new Particle(girl.x, girl.y - 20, '#ffffff'));
+            }
+        }
+
+        function updateWind() {
+            if (score < 20) return;
+            wind.timer++;
+            if (wind.timer > 120) { 
+                wind.targetForce = (Math.random() - 0.5) * 5.2; 
+                wind.timer = 0;
+            }
+        }
+
+        function update() {
+            girl.animFrame++;
+
+            // 相機滑動跟隨
+            if (tofus.length > 0) {
+                let highestY = tofus[tofus.length - 1].y;
+                targetCameraY = 600 - highestY; 
+            }
+            cameraY += (targetCameraY - cameraY) * 0.08;
+
+            // 🚀 10F/20F/30F 甜點事件物理動態
+            if (syrupEvent.active) {
+                syrupEvent.timer--;
+
+                let k = 0.15;  
+                let d = 0.82;  
+                
+                let accY = -k * (syrupEvent.scaleY - 1);
+                syrupEvent.vyScaleY = (syrupEvent.vyScaleY + accY) * d;
+                syrupEvent.scaleY += syrupEvent.vyScaleY;
+
+                let accX = -k * (syrupEvent.scaleX - 1);
+                syrupEvent.vxScaleX = (syrupEvent.vxScaleX + accX) * d;
+                syrupEvent.scaleX += syrupEvent.vxScaleX;
+
+                if (!syrupEvent.hitHead) {
+                    syrupEvent.vy += syrupEvent.gravity;
+                    syrupEvent.syrupY += syrupEvent.vy;
+
+                    // 下落拉長形變
+                    syrupEvent.scaleY = 1 + Math.min(0.4, syrupEvent.vy * 0.025);
+                    syrupEvent.scaleX = 1 - Math.min(0.2, syrupEvent.vy * 0.012);
+
+                    if (syrupEvent.syrupY >= syrupEvent.syrupTargetY) {
+                        syrupEvent.syrupY = syrupEvent.syrupTargetY;
+                        syrupEvent.hitHead = true;
+                        
+                        // 砸中瞬間
+                        syrupEvent.scaleY = 0.35;
+                        syrupEvent.scaleX = 1.65;
+                        syrupEvent.vyScaleY = 0;
+                        syrupEvent.vxScaleX = 0;
+
+                        // 🚀 砸中頭部時，將「女孩」重重壓扁 (豆腐堅固不扁)
+                        girl.scaleY = 0.52;
+                        girl.scaleX = 1.45;
+
+                        playSound('perfect', 1.4); 
+                        triggerShake(8);
+
+                        let pColor = syrupEvent.type === 'syrup' ? '#7c2d12' : '#ffffff';
+                        for (let i = 0; i < 20; i++) {
+                            particles.push(new Particle(girl.x, girl.y - 34, pColor));
+                            particles.push(new Particle(girl.x + (Math.random() - 0.5) * 15, girl.y - 34, '#ffffff'));
+                        }
+                    }
+                } 
+                else if (syrupEvent.type === 'cream' && !syrupEvent.strawberryHit) {
+                    // 20F：奶油落地後，草莓接著砸下
+                    syrupEvent.strawberryVy += syrupEvent.gravity;
+                    syrupEvent.strawberryY += syrupEvent.strawberryVy;
+
+                    if (syrupEvent.strawberryY >= girl.y - 42) {
+                        syrupEvent.strawberryY = girl.y - 42;
+                        syrupEvent.strawberryHit = true;
+
+                        // 二次砸扁
+                        girl.scaleY = 0.48;
+                        girl.scaleX = 1.5;
+
+                        playSound('perfect', 1.6);
+                        triggerShake(10);
+
+                        for (let i = 0; i < 15; i++) {
+                            particles.push(new Particle(girl.x, girl.y - 42, '#ef4444'));
+                            particles.push(new Particle(girl.x, girl.y - 42, '#10b981'));
+                        }
+                    }
+                }
+
+                // 驚壓回彈
+                if (syrupEvent.hitHead) {
+                    girl.scaleY += (0.62 - girl.scaleY) * 0.18; 
+                    girl.scaleX += (1.33 - girl.scaleX) * 0.18;
+                } else {
+                    girl.scaleX += (1 - girl.scaleX) * 0.15;
+                    girl.scaleY += (1 - girl.scaleY) * 0.15;
+                }
+
+                if (syrupEvent.type === 'gold' && Math.random() < 0.25) {
+                    particles.push(new Particle(girl.x + (Math.random() - 0.5) * 60, cameraY - 50, '#fbbf24'));
+                }
+
+                if (syrupEvent.timer <= 0) {
+                    syrupEvent.active = false;
+                    spawnIncomingTofu();
+                }
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    particles[i].update();
+                    if (particles[i].alpha <= 0) {
+                        particles.splice(i, 1);
+                    }
+                }
+                return; 
+            }
+
+            // 高空強風
+            updateWind();
+            if (score >= 20) {
+                wind.force += (wind.targetForce - wind.force) * 0.05; 
+            }
+
+            // 確保已放置豆腐完全不扁，鎖定為 1
+            for (let i = 0; i < tofus.length; i++) {
+                let tf = tofus[i];
+                tf.scaleX = 1;
+                tf.scaleY = 1;
+            }
+
+            // 護盾時間倒數
+            if (girl.hasShield) {
+                girl.shieldTimer--;
+                if (girl.shieldTimer <= 0) {
+                    girl.hasShield = false;
+                    for(let i = 0; i < 8; i++) {
+                        particles.push(new Particle(girl.x, girl.y - 18, 'rgba(34, 211, 238, 0.4)'));
+                    }
+                }
+            }
+
+            // 擊飛敗北物理
+            if (girl.isHit) {
+                girl.x += girl.vx;
+                girl.y += girl.vy;
+                girl.vy += 0.55; 
+                girl.rotation += incomingTofu.fromLeft ? 0.15 : -0.15;
+
+                if (girl.y > tofus[tofus.length - 1].y + 250) {
+                    triggerGameOver();
+                }
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    particles[i].update();
+                    if (particles[i].alpha <= 0) {
+                        particles.splice(i, 1);
+                    }
+                }
+                return; 
+            }
+
+            // 托板飛行物理 (15F魔性軌跡)
+            if (incomingTofu && !incomingTofu.isPlaced) {
+                incomingTofu.animTime = incomingTofu.animTime || 0;
+                incomingTofu.animTime += 0.05;
+
+                if (score >= 15) {
+                    let levelOffset = score % 3;
+                    if (levelOffset === 0) {
+                        incomingTofu.y = incomingTofu.baseY + Math.sin(incomingTofu.animTime * 2) * 15;
+                    } else if (levelOffset === 1) {
+                        incomingTofu.y = incomingTofu.baseY - Math.abs(Math.sin(incomingTofu.animTime * 3)) * 25;
+                    }
+                }
+
+                if (incomingTofu.fromLeft) {
+                    incomingTofu.x += tofuSpeed;
+
+                    if (!girl.isJumping && !girl.isHit) {
+                        if (incomingTofu.x + incomingTofu.width >= girl.x - 22) {
+                            if (girl.hasShield) {
+                                handleShieldBlock(); 
+                            } else {
+                                triggerGirlHit();    
+                            }
+                        }
+                    }
+
+                    if (incomingTofu.x > GAME_WIDTH + 80) {
+                        triggerGameOver();
+                    }
+                } else {
+                    incomingTofu.x -= tofuSpeed;
+
+                    if (!girl.isJumping && !girl.isHit) {
+                        if (incomingTofu.x <= girl.x + 22) {
+                            if (girl.hasShield) {
+                                handleShieldBlock(); 
+                            } else {
+                                triggerGirlHit();    
+                            }
+                        }
+                    }
+
+                    if (incomingTofu.x < -200) {
+                        triggerGameOver();
+                    }
+                }
+            }
+
+            // 女孩起跳與風阻
+            if (girl.isJumping) {
+                girl.y += girl.vy;
+                girl.vy += 0.8; 
+
+                // 20F 風偏移動
+                if (score >= 20 && !girl.isHit) {
+                    girl.x += wind.force * 0.45;
+                }
+
+                // 噴射商店拖尾特效粒子
+                if (saveData.activeTrailId !== 'trail_none' && girl.vy < 3) {
+                    if (girl.animFrame % 2 === 0) {
+                        particles.push(new TrailParticle(girl.x + (Math.random() - 0.5) * 12, girl.y + 10, saveData.activeTrailId));
+                    }
+                }
+
+                if (combo > 1) {
+                    girl.rotation += 0.25;
+                }
+
+                if (girl.vy > 0) {
+                    let topTofu = incomingTofu;
+                    
+                    if (topTofu && !topTofu.isPlaced && Math.abs(girl.y - topTofu.y) < 20) {
+                        if (girl.x >= topTofu.x && girl.x <= topTofu.x + topTofu.width) {
+                            
+                            let tofuCenter = topTofu.x + topTofu.width / 2;
+                            let offset = Math.abs(girl.x - tofuCenter);
+
+                            // 完美判定窗口隨樓層推進收縮
+                            let currentPerfectWindow = Math.max(6, 15 - (score - 1) * 0.25);
+                            let isPerfect = offset < currentPerfectWindow; 
+
+                            topTofu.isPlaced = true;
+                            topTofu.y = topTofu.baseY; // 強制對齊
+
+                            tofus.push(topTofu);
+
+                            girl.y = topTofu.y;
+                            girl.targetY = topTofu.y;
+                            girl.isJumping = false;
+                            girl.rotation = 0;
+                            
+                            girl.scaleY = 0.65;
+                            girl.scaleX = 1.3;
+
+                            score++; 
+                            let earned = 1; 
+
+                            if (isPerfect) {
+                                combo++;
+                                earned = 1 + combo; 
+                                playSound('perfect', 1 + (combo * 0.1));
+                                triggerComboUI(combo);
+                                
+                                if (combo % 10 === 0 && combo > 0) {
+                                    girl.hasShield = true;
+                                    girl.shieldTimer = 300; 
+                                    playSound('shieldup');
+                                    for(let i = 0; i < 20; i++) {
+                                        particles.push(new Particle(girl.x, girl.y - 18, '#22d3ee'));
+                                        particles.push(new Particle(girl.x, girl.y - 18, '#ffffff'));
+                                    }
+                                }
+
+                                for(let i=0; i<15; i++) {
+                                    particles.push(new Confetti(girl.x, girl.y - 20));
+                                }
+                            } else {
+                                combo = 0;
+                                hideComboUI();
+                                playSound('land');
+                            }
+
+                            let config = topTofu.config;
+                            for(let i=0; i<8; i++) {
+                                particles.push(new Particle(girl.x, girl.y, config.sideColor));
+                            }
+
+                            saveData.gold += earned;       
+                            sessionGold += earned;         
+                            playGoldDisplay.textContent = saveData.gold;
+                            currentScoreDisplay.textContent = score + "F"; 
+
+                            checkToppingEvents(topTofu.y);
+                        }
+                    }
+                }
+
+                if (girl.y > 750 - cameraY || girl.x < -50 || girl.x > GAME_WIDTH + 50) {
+                    triggerGameOver();
+                }
+            } else {
+                girl.scaleX += (1 - girl.scaleX) * 0.15;
+                girl.scaleY += (1 - girl.scaleY) * 0.15;
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                if (particles[i].alpha <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+        }
+
+        // --- 🚀 補全核心：繪製畫布所有物件 ---
+        function draw() {
+            ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+
+            ctx.save();
+            
+            let shakeX = (Math.random() - 0.5) * shakeIntensity;
+            let shakeY = (Math.random() - 0.5) * shakeIntensity;
+            ctx.translate(shakeX, cameraY + shakeY);
+
+            if (shakeIntensity > 0) {
+                shakeIntensity *= 0.85;
+                if (shakeIntensity < 0.1) shakeIntensity = 0;
+            }
+
+            // 1. 背景
+            drawBackground();
+
+            // 1.5 木製豆腐板基底 (y = 655)
+            drawTofuBoard(ctx, 655);
+
+            // 2. 豆腐堆 
+            for (let i = 0; i < tofus.length; i++) {
+                let tf = tofus[i];
+                drawTofuObject(tf.x, tf.y, tf.width, tf.height, tf.config, 1);
+            }
+
+            // 3. 正在飛入的豆腐與托板 (25F+ 幽靈閃爍隱形豆腐)
+            if (incomingTofu && !incomingTofu.isPlaced) {
+                let opacity = 1;
+                if (score >= 25) {
+                    opacity = Math.floor(girl.animFrame / 15) % 2 === 0 ? 0.2 : 1;
+                }
+                drawTofuObject(incomingTofu.x, incomingTofu.y, incomingTofu.width, incomingTofu.height, incomingTofu.config, opacity);
+                drawTofuPaddle(incomingTofu, opacity); 
+            }
+
+            // 4. 繪製女孩 (配料驚訝表情)
+            let currentTopping = 'none';
+            if (syrupEvent.active) currentTopping = syrupEvent.type;
+            else if (score >= 30) currentTopping = 'gold';
+            else if (score >= 20) currentTopping = 'cream';
+            else if (score >= 10) currentTopping = 'syrup';
+
+            drawGirl(girl.x, girl.y, saveData.activeGirlId, girl.scaleX, girl.scaleY, girl.rotation, girl.isJumping, girl.animFrame, (syrupEvent.active && syrupEvent.hitHead), currentTopping);
+
+            // 4.3 糖漿/鮮奶油下墜繪製 
+            if (syrupEvent.active && !syrupEvent.hitHead) {
+                ctx.save();
+                ctx.translate(girl.x, syrupEvent.syrupY);
+                ctx.scale(syrupEvent.scaleX, syrupEvent.scaleY);
+
+                ctx.fillStyle = syrupEvent.type === 'syrup' ? '#7c2d12' : '#ffffff'; 
+                ctx.strokeStyle = syrupEvent.type === 'syrup' ? '#451a03' : '#cbd5e1';
+                ctx.lineWidth = 1.5;
+
+                ctx.beginPath();
+                ctx.moveTo(0, -16);
+                ctx.quadraticCurveTo(-9, 5, 0, 5);
+                ctx.quadraticCurveTo(9, 5, 0, -16);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+                ctx.beginPath();
+                ctx.ellipse(-2, -2, 2, 5, -Math.PI / 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            // 4.4 草莓下墜
+            if (syrupEvent.active && syrupEvent.type === 'cream' && syrupEvent.hitHead && !syrupEvent.strawberryHit) {
+                ctx.save();
+                ctx.translate(girl.x, syrupEvent.strawberryY);
+                ctx.fillStyle = '#ef4444';
+                ctx.strokeStyle = '#b91c1c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(0, -8);
+                ctx.quadraticCurveTo(-6, 2, 0, 4);
+                ctx.quadraticCurveTo(6, 2, 0, -8);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                // 籽
+                ctx.fillStyle = '#fde047';
+                ctx.fillRect(-2, -2, 1, 1.5);
+                ctx.fillRect(2, -2, 1, 1.5);
+                ctx.fillRect(0, 1, 1, 1.5);
+                // 葉
+                ctx.fillStyle = '#10b981';
+                ctx.beginPath();
+                ctx.moveTo(0, -11);
+                ctx.lineTo(-3, -7);
+                ctx.lineTo(3, -7);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 4.5 風向儀 UI
+            drawWindIndicator();
+
+            // 4.6 護盾
+            if (girl.hasShield) {
+                ctx.save();
+                ctx.translate(girl.x, girl.y);
+                
+                let pulse = Math.sin(girl.animFrame * 0.15) * 3;
+                let radius = 36 + pulse;
+                
+                ctx.shadowColor = '#06b6d4';
+                ctx.shadowBlur = 12;
+                
+                ctx.fillStyle = 'rgba(6, 182, 212, 0.15)';
+                ctx.beginPath();
+                ctx.arc(0, -18, radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.strokeStyle = '#22d3ee';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(0, -18, radius, 0, Math.PI * 2);
+                ctx.stroke();
+                
+                ctx.shadowBlur = 0; 
+                ctx.strokeStyle = '#06b6d4';
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                let remainingPercent = girl.shieldTimer / 300; 
+                let startAngle = -Math.PI / 2;
+                let endAngle = startAngle + (remainingPercent * Math.PI * 2);
+                
+                ctx.beginPath();
+                ctx.arc(0, -18, radius + 5, startAngle, endAngle, false);
+                ctx.stroke();
+                
+                ctx.fillStyle = '#0891b2';
+                ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center';
+                let secondsLeft = (girl.shieldTimer / 60).toFixed(1);
+                ctx.fillText(secondsLeft + "s", 0, -18 - radius - 12);
+                
+                ctx.restore();
+            }
+
+            // 5. 特效粒子
+            for (let p of particles) {
+                p.draw(ctx);
+            }
+
+            ctx.restore();
+        }
+
+        // 遊戲循環主引擎 (修復 gameLoop 調用，實現畫布不卡死)
+        function gameLoop() {
+            if (gameActive && gameState === STATE_PLAYING) {
+                update();
+                draw();
+                requestAnimationFrame(gameLoop);
+            }
+        }
+
+        // --- 使用者起跳功能與觸發控制 ---
+        function performJump() {
+            if (gameState !== STATE_PLAYING || girl.isJumping || girl.isHit || syrupEvent.active) return;
+
+            playSound('jump', 1 + (combo * 0.05));
+            girl.isJumping = true;
+            girl.vy = -14.0; 
+
+            girl.scaleY = 1.4;
+            girl.scaleX = 0.7;
+
+            for(let i=0; i<5; i++) {
+                particles.push(new Particle(girl.x, girl.y, '#ffffff'));
+            }
+        }
+
+        // --- UI 連擊（Combo）控制 ---
+        let comboTimeout;
+        function triggerComboUI(count) {
+            clearTimeout(comboTimeout);
+            comboContainer.style.transform = 'scale(0) rotate(-10deg)';
+            comboContainer.style.opacity = '0';
+            
+            setTimeout(() => {
+                comboCountDisplay.textContent = count + "!";
+                
+                if (count >= 10) {
+                    comboMessage.textContent = "防護罩啟動！";
+                    comboMessage.className = "text-[10px] bg-cyan-500 text-white px-3 py-0.5 rounded-full font-bold animate-bounce";
+                } else if (count >= 5) {
+                    comboMessage.textContent = "太厲害了！";
+                    comboMessage.className = "text-[10px] bg-yellow-400 text-white px-2 py-0.5 rounded-full font-bold";
+                } else {
+                    comboMessage.textContent = "PERFECT!";
+                    comboMessage.className = "text-[10px] bg-rose-400 text-white px-2 py-0.5 rounded-full font-bold";
+                }
+                
+                comboContainer.style.transform = 'scale(1.2) rotate(5deg)';
+                comboContainer.style.opacity = '1';
+            }, 50);
+
+            comboTimeout = setTimeout(() => {
+                hideComboUI();
+            }, 2500);
+        }
+
+        function hideComboUI() {
+            comboContainer.style.transform = 'scale(0)';
+            comboContainer.style.opacity = '0';
+        }
+
+        // --- 結算與失敗流程 ---
+        function triggerGameOver() {
+            gameActive = false;
+            gameState = STATE_GAMEOVER;
+
+            if (bgmSequencer) clearInterval(bgmSequencer);
+
+            if (score > saveData.highScore) {
+                saveData.highScore = score;
+            }
+            saveGame();
+
+            finalScore.textContent = score + "F"; 
+            gainedGold.textContent = "+" + sessionGold; 
+            gameOverHighScore.textContent = saveData.highScore + "F"; 
+
+            gameplayUI.classList.add('hidden');
+            gameOverUI.classList.remove('hidden');
+        }
+
+        // --- 點擊與按鍵傾聽器 ---
+        function handleInteraction(e) {
+            if (e.target.closest('button') || e.target.closest('#shopUI')) return;
+            
+            if (gameState === STATE_PLAYING) {
+                performJump();
+            }
+        }
+
+        canvas.addEventListener('mousedown', handleInteraction);
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            handleInteraction(e);
+        }, { passive: false });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (gameState === STATE_PLAYING) {
+                    performJump();
+                } else if (gameState === STATE_MENU) {
+                    startPlayBtn.click();
+                } else if (gameState === STATE_GAMEOVER) {
+                    restartBtn.click();
+                }
+            }
+        });
+
+        // 綁定 UI 按鈕
+        shopBtn.addEventListener('click', openShop);
+        gameOverShopBtn.addEventListener('click', () => {
+            gameOverUI.classList.add('hidden');
+            openShop();
+        });
+        closeShopBtn.addEventListener('click', closeShop);
+
+        tabGirls.addEventListener('click', () => {
+            playSound('click');
+            tabGirls.className = "flex-1 py-3 text-center font-bold border-b-4 border-pink-400 text-pink-500";
+            tabTofus.className = "flex-1 py-3 text-center font-bold border-b-4 border-transparent text-gray-400 hover:text-pink-400";
+            tabTrails.className = "flex-1 py-3 text-center font-bold border-b-4 border-transparent text-gray-400 hover:text-pink-400";
+            girlsList.classList.remove('hidden');
+            tofusList.classList.add('hidden');
+            trailsList.classList.add('hidden');
+        });
+
+        tabTofus.addEventListener('click', () => {
+            playSound('click');
+            tabTofus.className = "flex-1 py-3 text-center font-bold border-b-4 border-pink-400 text-pink-500";
+            tabGirls.className = "flex-1 py-3 text-center font-bold border-b-4 border-transparent text-gray-400 hover:text-pink-400";
+            tabTrails.className = "flex-1 py-3 text-center font-bold border-b-4 border-transparent text-gray-400 hover:text-pink-400";
+            tofusList.classList.remove('hidden');
+            girlsList.classList.add('hidden');
+            trailsList.classList.add('hidden');
+        });
+
+        tabTrails.addEventListener('click', () => {
+            playSound('click');
+            tabTrails.className = "flex-1 py-3 text-center font-bold border-b-4 border-pink-400 text-pink-500";
+            tabGirls.className = "flex-1 py-3 text-center font-bold border-b-4 border-transparent text-gray-400 hover:text-pink-400";
+            tabTofus.className = "flex-1 py-3 text-center font-bold border-b-4 border-transparent text-gray-400 hover:text-pink-400";
+            trailsList.classList.remove('hidden');
+            girlsList.classList.add('hidden');
+            tofusList.classList.add('hidden');
+        });
+
+        // 初始首次執行
+        resizeCanvas();
+        updateUIDisplays();
+        initGame();
+        draw();
+
+    </script>
+</body>
+</html>
